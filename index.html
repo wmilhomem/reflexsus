@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Reflexsus — Bot de WhatsApp que Atende e Agenda em 30s</title>
+    <meta
+      name="description"
+      content="Bot de WhatsApp que responde em 3s, qualifica e agenda clientes em 30s para clínicas, consultórios, oficinas e pequenas empresas. Sem custo por conversa."
+    />
+    <meta name="theme-color" content="#07100C" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Reflexsus" />
+    <meta property="og:title" content="Reflexsus — Bot de WhatsApp que Atende e Agenda em 30s" />
+    <meta
+      property="og:description"
+      content="Atendimento automático no WhatsApp 24h por dia para clínicas, oficinas, imobiliárias e escritórios. Responde em 3s, agenda em 30s, sem custo por conversa."
+    />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Reflexsus — Bot de WhatsApp que Atende e Agenda em 30s" />
+    <meta
+      name="twitter:description"
+      content="A Reflexsus qualifica e agenda direto no WhatsApp 24h por dia. Sem custo por conversa e garantia de 30 dias."
+    />
+
+    <!-- Structured Data: Organization & FAQPage -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "name": "Reflexsus",
+            "description": "Automação de atendimento, qualificação e agendamento no WhatsApp para pequenas empresas no Brasil.",
+            "areaServed": "BR"
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Meu número pode ser bloqueado?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Usamos conexão não oficial, então o risco existe, mas é baixo quando operado corretamente: o bot só responde quem chama primeiro e não faz disparos em massa. Se o volume crescer, há migração para a API oficial do WhatsApp."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Já tenho atendente, preciso?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Sim. A Reflexsus trabalha em conjunto com a sua equipe: o bot filtra curiosos, coleta nome, interesse e horário, e entrega o lead pronto — além de cobrir madrugadas, almoço e domingos."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "E se você sumir?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Os dados dos clientes, o número de WhatsApp e os fluxos documentados pertencem à sua empresa. Não há fidelidade contratual: se quiser encerrar, o WhatsApp volta a funcionar normalmente como antes."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Quanto custa?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "O plano Profissional custa R$ 497/mês fixos (com setup único de R$ 1.497) e sem custo por conversa. Há também o plano Essencial por R$ 297/mês e o Premium por R$ 797/mês."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body class="bg-[#07100C] text-white/90 antialiased selection:bg-[#25D366]/30 selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
