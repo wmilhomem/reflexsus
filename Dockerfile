@@ -20,8 +20,10 @@ COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile --production
 
 COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/server.js ./server.js
+COPY --from=builder /app/src/server ./src/server
+COPY --from=builder /app/drizzle ./drizzle
+COPY --from=builder /app/tsconfig.json ./tsconfig.json
 
 EXPOSE 3000
 
-CMD ["bun", "run", "server.js"]
+CMD ["sh", "-c", "bun run src/server/db/migrate.ts && bun run src/server/index.ts"]

@@ -9,6 +9,13 @@ services:
      environment:
        NODE_ENV: production
        PORT: "3000"
+       DATABASE_URL: postgresql://reflexsus:${POSTGRES_PASSWORD}@postgres:5432/reflexsus
+       SESSION_SECRET: ${SESSION_SECRET}
+       COOKIE_SECURE: "true"
+       SEED_OWNER_EMAIL: ${SEED_OWNER_EMAIL}
+       SEED_OWNER_PASSWORD: ${SEED_OWNER_PASSWORD}
+       SEED_TENANT_NAME: ${SEED_TENANT_NAME}
+       SEED_TENANT_SLUG: ${SEED_TENANT_SLUG}
        # Adicione aqui variáveis necessárias, ex.: GEMINI_API_KEY, DATABASE_URL, etc.
      expose:
        - "3000"
