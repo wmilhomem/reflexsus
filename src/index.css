@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@import "@fontsource/bricolage-grotesque/600.css";
+@import "@fontsource/bricolage-grotesque/700.css";
+@import "@fontsource/bricolage-grotesque/800.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: #07100C;
+  --color-surface: #0C1813;
+  --color-surface-elevated: #11221B;
+  --color-whatsapp: #25D366;
+  --color-whatsapp-hover: #20BD5A;
+  --color-gold: #D4AF6A;
+
+  --radius-card: 1.5rem;
+  --radius-card-lg: 1.75rem;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #07100C;
+    color: rgba(255, 255, 255, 0.9);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+
+  /* Focus ring accessibility */
+  :focus-visible {
+    outline: 2px solid #25D366;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Subtle 3% SVG grain overlay + ambient radial emerald glow */
+.bg-reflexsus-canvas {
+  background-color: #07100C;
+  background-image:
+    radial-gradient(ellipse 75% 45% at 20% 0%, rgba(37, 211, 102, 0.085), transparent 65%),
+    radial-gradient(ellipse 60% 40% at 85% 15%, rgba(212, 175, 106, 0.045), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 50% 85%, rgba(37, 211, 102, 0.05), transparent 70%);
+}
+
+.bg-grain-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.03;
+}
+
+.glass-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.55);
+}
+
+.glass-card-highlight {
+  background: linear-gradient(155deg, rgba(37, 211, 102, 0.09) 0%, rgba(255, 255, 255, 0.02) 100%);
+  border: 1px solid rgba(37, 211, 102, 0.35);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 24px 60px -15px rgba(37, 211, 102, 0.16);
+}

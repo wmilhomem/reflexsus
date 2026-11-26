@@ -1,0 +1,15 @@
+reflexsus.com {
+    reverse_proxy saas-app:3000
+}
+
+bot.reflexsus.com {
+    reverse_proxy evolution-api:8080
+}
+
+fluxo.reflexsus.com {
+    reverse_proxy typebot-builder:3000
+}
+
+chat.reflexsus.com {
+    reverse_proxy typebot-viewer:3000
+}
