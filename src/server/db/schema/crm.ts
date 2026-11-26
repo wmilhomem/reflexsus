@@ -43,6 +43,7 @@ export const contacts = pgTable(
   },
   (t) => [
     index('contacts_tenant_idx').on(t.tenantId),
+    uniqueIndex('contacts_tenant_id_uidx').on(t.tenantId, t.id),
     uniqueIndex('contacts_tenant_phone_uidx').on(t.tenantId, t.phoneE164),
     index('contacts_tenant_email_idx').on(t.tenantId, t.email),
   ],

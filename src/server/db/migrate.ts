@@ -1,4 +1,5 @@
 import path from 'path';
+import {pathToFileURL} from 'url';
 import {migrate} from 'drizzle-orm/postgres-js/migrator';
 import {db, sql} from './client';
 
@@ -31,7 +32,15 @@ export async function runMigrations() {
   console.log('✅ Migrações concluídas com sucesso.');
 }
 
-if (import.meta.main) {
+function isDirectExecution(): boolean {
+  // `import.meta.main` é específico do Bun; o check por argv cobre Node/tsx.
+  const bunMain = (import.meta as ImportMeta & {main?: boolean}).main === true;
+  const entry = process.argv[1];
+  const nodeMain = Boolean(entry) && import.meta.url === pathToFileURL(entry).href;
+  return bunMain || nodeMain;
+}
+
+if (isDirectExecution()) {
   runMigrations()
     .catch((err) => {
       console.error('❌ Falha nas migrações:', err);

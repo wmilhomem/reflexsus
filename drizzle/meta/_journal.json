@@ -8,6 +8,13 @@
       "when": 1795730905543,
       "tag": "0000_zippy_sauron",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795734812838,
+      "tag": "0001_special_living_mummy",
+      "breakpoints": true
     }
   ]
 }

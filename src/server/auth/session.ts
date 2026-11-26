@@ -1,5 +1,5 @@
 import {createHmac, randomBytes} from 'node:crypto';
-import {and, eq, gt} from 'drizzle-orm';
+import {and, eq, gt, lte} from 'drizzle-orm';
 import {db} from '../db/client';
 import {plans, sessions, subscriptions, tenants, users} from '../db/schema';
 import {env} from '../env';
@@ -70,4 +70,16 @@ export async function validateSession(rawToken: string) {
 export async function revokeSession(rawToken: string) {
   const tokenHash = hashSessionToken(rawToken);
   await db.delete(sessions).where(eq(sessions.tokenHash, tokenHash));
+}
+
+/**
+ * Remove sessões expiradas. Chamado periodicamente pelo processo (ver index.ts)
+ * e idempotente. Retorna a quantidade de registros removidos.
+ */
+export async function deleteExpiredSessions(): Promise<number> {
+  const removed = await db
+    .delete(sessions)
+    .where(lte(sessions.expiresAt, new Date()))
+    .returning({id: sessions.id});
+  return removed.length;
 }

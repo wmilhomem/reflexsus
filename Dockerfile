@@ -7,6 +7,7 @@ COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 
 COPY . .
+RUN bun run typecheck:server
 RUN bun run build
 
 # --- Estágio 2: Runtime ---
@@ -23,6 +24,10 @@ COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/src/server ./src/server
 COPY --from=builder /app/drizzle ./drizzle
 COPY --from=builder /app/tsconfig.json ./tsconfig.json
+
+# Executa como usuário não-root (uid 1000, usuário "bun" da imagem base).
+RUN chown -R bun:bun /app
+USER bun
 
 EXPOSE 3000
 

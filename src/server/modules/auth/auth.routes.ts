@@ -9,6 +9,7 @@ import {db} from '../../db/client';
 import {auditLog, tenants, users} from '../../db/schema';
 import {env} from '../../env';
 import {HttpError, asyncHandler} from '../../lib/http';
+import {rateLimit} from '../../lib/security';
 
 export const authRouter = Router();
 
@@ -18,8 +19,14 @@ const loginSchema = z.object({
   tenantSlug: z.string().min(1).optional(),
 });
 
+// Hash fixo usado apenas para equalizar o tempo de resposta quando não existe
+// usuário ativo, evitando enumeração de contas por timing.
+const DUMMY_PASSWORD_HASH =
+  'scrypt:cc00b23d8cb72cb06c5a9dc15af18aa0:01c0c69a32382e417ae8dd65ece5940a85bc1c257092cf91bf16c4d5ed19dac3ad8e62d0063453918a624f926d3c05c0624419c849b1ae3bc451ba6041c4d4cb';
+
 authRouter.post(
   '/login',
+  rateLimit({windowMs: 60_000, max: 10, message: 'Muitas tentativas de login. Aguarde 1 minuto e tente novamente.'}),
   asyncHandler(async (req, res) => {
     const parsed = loginSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -37,9 +44,32 @@ authRouter.post(
           ? and(eq(users.email, email), eq(tenants.slug, parsed.data.tenantSlug))
           : eq(users.email, email),
       )
-      .limit(2);
+      .limit(10);
 
-    if (rows.length > 1) {
+    // Valida a credencial ANTES de revelar qualquer informação sobre o(s)
+    // tenant(s). Só após a senha correta é que o multi-tenant é exposto (409).
+    const valid: Array<{user: typeof users.$inferSelect; tenant: typeof tenants.$inferSelect}> = [];
+    let verifiedAny = false;
+    for (const row of rows) {
+      if (!row.user.isActive) {
+        continue;
+      }
+      verifiedAny = true;
+      const ok = await verifyPassword(parsed.data.password, row.user.passwordHash);
+      if (ok) {
+        valid.push(row);
+      }
+    }
+
+    if (valid.length === 0) {
+      // Sem usuário ativo: consome tempo equivalente ao scrypt antes de negar.
+      if (!verifiedAny) {
+        await verifyPassword(parsed.data.password, DUMMY_PASSWORD_HASH);
+      }
+      throw new HttpError(401, 'INVALID_CREDENTIALS', 'E-mail ou senha inválidos.');
+    }
+
+    if (valid.length > 1) {
       throw new HttpError(
         409,
         'MULTIPLE_TENANTS',
@@ -47,15 +77,7 @@ authRouter.post(
       );
     }
 
-    const match = rows[0];
-    if (!match || !match.user.isActive) {
-      throw new HttpError(401, 'INVALID_CREDENTIALS', 'E-mail ou senha inválidos.');
-    }
-
-    const valid = await verifyPassword(parsed.data.password, match.user.passwordHash);
-    if (!valid) {
-      throw new HttpError(401, 'INVALID_CREDENTIALS', 'E-mail ou senha inválidos.');
-    }
+    const match = valid[0];
 
     const {rawToken, expiresAt} = await createSession({
       tenantId: match.tenant.id,

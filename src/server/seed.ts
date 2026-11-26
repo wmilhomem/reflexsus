@@ -1,3 +1,4 @@
+import {randomBytes} from 'node:crypto';
 import {eq} from 'drizzle-orm';
 import {hashPassword} from './auth/password';
 import {db, sql} from './db/client';
@@ -12,16 +13,35 @@ import {
 } from './db/schema';
 import {env} from './env';
 
+function resolveOwnerPassword(): string {
+  if (env.SEED_OWNER_PASSWORD) {
+    return env.SEED_OWNER_PASSWORD;
+  }
+
+  if (env.NODE_ENV === 'production') {
+    throw new Error(
+      'SEED_OWNER_PASSWORD é obrigatória em produção. Defina-a no ambiente antes de executar o seed.',
+    );
+  }
+
+  const generated = randomBytes(18).toString('base64url');
+  console.warn(
+    `⚠️  SEED_OWNER_PASSWORD não definida. Senha temporária gerada (apenas dev): ${generated}`,
+  );
+  return generated;
+}
+
 async function seed() {
   console.log('🌱 Iniciando seed da plataforma Reflexsus...');
 
   // 1. Planos base (prontos para vincular aos Price IDs do Stripe)
+  // Preços alinhados com a fonte comercial pública em src/config/site.ts.
   const defaultPlans = [
     {
       code: 'essencial',
       name: 'Essencial',
-      priceMonthlyCents: 14900,
-      priceYearlyCents: 149000,
+      priceMonthlyCents: 29700,
+      priceYearlyCents: 297000,
       features: {
         modules: ['calendar', 'crm', 'whatsapp_bot'],
         maxUsers: 3,
@@ -35,8 +55,8 @@ async function seed() {
     {
       code: 'profissional',
       name: 'Profissional',
-      priceMonthlyCents: 34900,
-      priceYearlyCents: 349000,
+      priceMonthlyCents: 49700,
+      priceYearlyCents: 497000,
       features: {
         modules: ['calendar', 'crm', 'omnichannel', 'campaigns', 'automation', 'whatsapp_bot'],
         maxUsers: 10,
@@ -50,8 +70,8 @@ async function seed() {
     {
       code: 'premium',
       name: 'Premium',
-      priceMonthlyCents: 69900,
-      priceYearlyCents: 699000,
+      priceMonthlyCents: 79700,
+      priceYearlyCents: 797000,
       features: {
         modules: [
           'calendar',
@@ -110,7 +130,7 @@ async function seed() {
 
   // 3. Usuário Owner
   const ownerEmail = (env.SEED_OWNER_EMAIL ?? 'wmilhomem@reflexsus.com').toLowerCase();
-  const ownerPassword = env.SEED_OWNER_PASSWORD ?? 'Reflexsus@2026!';
+  const ownerPassword = resolveOwnerPassword();
   const passwordHash = await hashPassword(ownerPassword);
 
   await db

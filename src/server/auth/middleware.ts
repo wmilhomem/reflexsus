@@ -101,8 +101,8 @@ export function requireModule(moduleName: string) {
     if (!['trialing', 'active'].includes(req.auth.tenant.status)) {
       return next(new HttpError(402, 'SUBSCRIPTION_INACTIVE', 'Assinatura inativa ou pendente.'));
     }
-    const allowedModules = req.auth.plan?.features.modules ?? [];
-    if (!allowedModules.includes(moduleName)) {
+    const allowedModules = req.auth.plan?.features?.modules;
+    if (!Array.isArray(allowedModules) || !allowedModules.includes(moduleName)) {
       return next(
         new HttpError(403, 'PLAN_UPGRADE_REQUIRED', `Módulo "${moduleName}" não incluído no plano atual.`),
       );

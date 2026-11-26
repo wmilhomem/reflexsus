@@ -2,6 +2,7 @@ import {randomUUID} from 'node:crypto';
 import express, {type NextFunction, type Request, type Response} from 'express';
 import path from 'path';
 import {HttpError} from './lib/http';
+import {securityHeaders} from './lib/security';
 import {authRouter} from './modules/auth/auth.routes';
 
 export function createApp() {
@@ -9,6 +10,7 @@ export function createApp() {
 
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
+  app.use(securityHeaders);
 
   app.use((req, res, next) => {
     const reqId = (req.headers['x-request-id'] as string) || randomUUID();
